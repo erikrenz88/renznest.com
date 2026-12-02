@@ -268,9 +268,9 @@ year_grouped_regs = (
 )
 
 melted_regs = (
-	year_grouped_regs.melt(
-		id_vars = ['year'],
-		value_vars = ['total_word_count', "total_bureaucratic_terms", "avg_complexity_ratio"],
+	year_grouped_regs.unpivot(
+		index = ['year'],
+		on = ['total_word_count', "total_bureaucratic_terms", "avg_complexity_ratio"],
 		variable_name="metric", 
 		value_name="value"
 	)
@@ -347,7 +347,7 @@ laws_by_year_df = pl.DataFrame({"year": list(laws_by_year.keys()), "num_laws_pas
 lawrule = (
     laws_by_year_df
     .join(rules, on="year", how="inner")
-    .melt(id_vars=["year"], value_vars=["num_laws_passed", "rule_count"], variable_name="metric", value_name="value")
+    .unpivot(index=["year"], on=["num_laws_passed", "rule_count"], variable_name="metric", value_name="value")
 )
 
 # Word and DOGE word chart
@@ -355,9 +355,9 @@ chart1 = (
 	year_grouped_regs
 	.join(doge, on='year', how='inner')
 	.rename({"word_count": "DOGE_word_count"})
-	.melt(
-        id_vars=["year"],
-        value_vars=[
+	.unpivot(
+        index=["year"],
+        on=[
             "total_bureaucratic_terms", "avg_complexity_ratio", "total_word_count", 
 					"num_sections", "DOGE_word_count"
         ],
@@ -372,9 +372,9 @@ chart1 = (
 # Word count by title
 words = (
 	title_grouped_regs
-	.melt(
-        id_vars=["title", "year"],
-        value_vars=[
+	.unpivot(
+        index=["title", "year"],
+        on=[
             "total_bureaucratic_terms", "avg_complexity_ratio", "total_word_count", 
 					"num_sections"
         ],
@@ -394,9 +394,9 @@ chart2 = (
 	.with_columns(
      (pl.col("rule_count") / pl.col("num_laws_passed")).alias("unconstitutionality_index")
   )
-	.melt(
-        id_vars=["year"],
-        value_vars=[
+	.unpivot(
+        index=["year"],
+        on=[
             "total_bureaucratic_terms", "avg_complexity_ratio", "total_word_count",
             "rule_count", "num_laws_passed", "num_sections",
             "unconstitutionality_index"
@@ -411,9 +411,9 @@ chart2 = (
 
 # Prepare Year-over-Year Data for Visualization
 df_melted = (
-    df_results.melt(
-        id_vars=["year"],
-        value_vars=["word_growth", "bureaucratic_change", "complexity_change", "efficiency_score"],
+    df_results.unpivot(
+        index=["year"],
+        on=["word_growth", "bureaucratic_change", "complexity_change", "efficiency_score"],
         variable_name="metric_type",
         value_name="value"
     )
