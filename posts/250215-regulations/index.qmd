@@ -42,7 +42,6 @@ import re
 import urllib.parse
 import csv
 import concurrent
-import gdown
 import polars as pl
 from bs4 import BeautifulSoup
 import yaml
@@ -74,21 +73,8 @@ import pyarrow
 doge_url = 'https://media.githubusercontent.com/media/erikrenz88/renznest.com/refs/heads/main/posts/250215-regulations/regulation-data.csv'
 rules_url = 'https://media.githubusercontent.com/media/erikrenz88/renznest.com/refs/heads/main/posts/250215-regulations/federal_register_rule_counts.csv'
 
-# Check if the file already exists to avoid re-downloading
-file_id = "1Re-xRy9d3jZmWOVjvC4uwyi8UChxzUIY"
-output = "data.csv"
-
-# Set up authentication from GitHub Secrets
-os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "credentials.json"
-
-# local dev: load in full_regulations.csv
-# regs = pl.read_csv('full_regulations.csv')
-
-# Use gdown with credentials
-gdown.download(id=file_id, output=output, quiet=False)
-
-if not os.path.exists(output) or os.path.getsize(output) == 0:
-    raise Exception("File download failed! Check Google Drive permissions and authentication.")
+# The full 9.6 GB regulations text is too large for GitHub, so it was processed once
+# locally and the per-title, per-year metrics are stored in regulations_summary.json.
 
 # Configure logging for progress tracking
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
@@ -258,58 +244,27 @@ doge = pl.read_csv(doge_url)
 
 #rules = pl.read_csv('posts/250215-regulations/federal_register_rule_counts.csv')
 #doge = pl.read_csv('posts/250215-regulations/regulation-data.csv')
-regs = pl.read_csv('data.csv')
+summary = pl.read_json('regulations_summary.json')
 ```
 
 ```{python}
-# Define bureaucratic and explanatory terms
-# Bureaucratic & Explanatory Terms
-bureaucratic_terms = ["shall", "must", "require", "submit", "authorize", "comply", "prohibit", "enforce", "mandatory"]
-explanatory_terms = ["for the purposes of", "defined as", "background", "explains how"]
-
-# Function to count occurrences of terms in text
-def count_terms(text, terms):
-    if text is None:
-        return 0
-    return sum(text.lower().count(term) for term in terms)
-
-# Ensure dateIssued is properly converted to a date before extracting year
-regs = regs.with_columns(pl.col("dateIssued").str.to_date("%Y-%m-%d").alias("dateIssued"))
-
-# Transform Data
-regs = (
-    regs.with_columns([
-        pl.col("dateIssued").dt.year().alias("year"),  # ✅ Extract year from actual date column
-        pl.col("text").map_elements(lambda x: count_terms(x, bureaucratic_terms)).cast(pl.Int32).alias("bureaucratic_terms"),
-        pl.col("text").map_elements(lambda x: count_terms(x, explanatory_terms)).cast(pl.Int32).alias("explanatory_terms"),
-        pl.col("text").map_elements(lambda x: len(x.split()) if x else 0).cast(pl.Int32).alias("reg_word_count")  # Count words
-    ])
-    .with_columns([
-        (pl.col("bureaucratic_terms") / (pl.col("explanatory_terms") + 1)).alias("complexity_ratio")  # Avoid division by zero
-    ])
-)
-```
-
-```{python}
-# Group Data by Agency & Year
-title_grouped_regs = (
-    regs.group_by(["title", "year"])
-    .agg(
-        pl.sum("granule_count").alias("num_sections"),
-        pl.sum("reg_word_count").alias("total_word_count"),
-        pl.sum("bureaucratic_terms").alias("total_bureaucratic_terms"),
-        pl.mean("complexity_ratio").alias("avg_complexity_ratio")
-    )
-)
+# Metrics were computed from the full text of every regulation (see note below), then
+# aggregated by title and year. Sums and row counts are stored so the mean complexity
+# ratio (a mean over individual rows) can be rebuilt exactly.
+title_grouped_regs = summary.select([
+    "title", "year", "num_sections", "total_word_count", "total_bureaucratic_terms",
+    (pl.col("complexity_ratio_sum") / pl.col("n_rows")).alias("avg_complexity_ratio"),
+])
 
 year_grouped_regs = (
-    regs.group_by(["year"])
+    summary.group_by("year")
     .agg(
-        pl.sum("granule_count").alias("num_sections"),
-        pl.sum("reg_word_count").alias("total_word_count"),
-        pl.sum("bureaucratic_terms").alias("total_bureaucratic_terms"),
-        pl.mean("complexity_ratio").alias("avg_complexity_ratio")
+        pl.sum("num_sections").alias("num_sections"),
+        pl.sum("total_word_count").alias("total_word_count"),
+        pl.sum("total_bureaucratic_terms").alias("total_bureaucratic_terms"),
+        (pl.sum("complexity_ratio_sum") / pl.sum("n_rows")).alias("avg_complexity_ratio"),
     )
+    .sort("year")
 )
 
 melted_regs = (
@@ -512,7 +467,7 @@ Regulations are agency-created rules. These are not strictly voted on by the pub
 
 Regulations were pulled from the GovInfo.gov API. All regulations were pulled between 2012 and 2024, looking for titles of regulations, the issued date of the regulation, and a package ID used to identify regulations and their details. Once regulations were pulled, granules (details for each regulation record) were pulled to obtain the agency that produced the regulation and text for each regulation.
 
-These were saved to .csv file stored on Google Drive due to size restrictions on GitHub. The .csv was loaded into python and the following metrics were calculated:
+These were saved to a .csv file (about 9.6 GB, too large for GitHub). The .csv was processed in python and the following metrics were calculated per regulation, then summarized by title and year for this page:
     
   - word count: count of all individual words within the full text of the regulation;
   - bueraucractic terms: count of all terms that described bueraucratic action ("shall", "must", "require", "submit", "authorize", "comply", "prohibit", "enforce", "mandatory"; note this list is not exhaustive but representative);
