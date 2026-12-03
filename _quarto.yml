@@ -7,6 +7,7 @@ project:
   resources:
     - private/
     - work-products/
+    - achip-badge.png
 
 extensions:
   - iconify
