@@ -58,6 +58,13 @@ page-layout: full
 ::::::
 
 :::: {.content-block}
+### Credentials
+```{=html}
+<div data-iframe-width="150" data-iframe-height="270" data-share-badge-id="c4326e33-48d5-4ded-b51f-60d39947a7e7" data-share-badge-host="https://www.credly.com"></div><script type="text/javascript" async src="//cdn.credly.com/assets/utilities/embed.js"></script>
+```
+::::
+
+:::: {.content-block}
 ### Recent Posts
 ::: {#blog-posts}
 :::
