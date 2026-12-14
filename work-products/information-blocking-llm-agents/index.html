@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>LLM Agent Access and Information Blocking | Erik Renz</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; line-height: 1.55; color: #1b1b1b; max-width: 46rem; margin: 2.5rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin-bottom: .25rem; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: .2rem; }
+  .byline { color: #555; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0 1.25rem; font-size: .95rem; }
+  th, td { border: 1px solid #ccc; padding: .45rem .6rem; text-align: left; vertical-align: top; }
+  th { background: #f3f3f3; }
+  caption { text-align: left; padding-bottom: .4rem; }
+  sup a { text-decoration: none; }
+  ol.sources li { margin-bottom: .4rem; word-break: break-word; }
+  .disclosure { margin-top: 2.5rem; color: #444; border-top: 1px solid #ddd; padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>LLM Agent Access and Information Blocking: A Tiered Safe-Harbor Approach</h1>
+<p class="byline">Erik Renz &middot; December 2026</p>
+
+<h2>Executive Summary</h2>
+<p>Large Language Models (LLMs) are ubiquitous today, among the fastest-adopted technologies to date. The technology is highly anticipated and the frequent topic of discussion in healthcare IT, set to impact the industry in products and care delivery itself as well as acting on behalf of patients to retrieve records. There are many concerns about the ownership and authority guiding the agent, as well as volume of requests and the ability to deny. This paper proposes the use of a tiered safe-harbor approach to allow for development across the industry, giving accountability at graded levels to stakeholders. Evaluation measures should be created in conjunction with appropriate medical associations, health systems, information networks, developers and patients alike.</p>
+
+<h2>Background</h2>
+<p>The 21st Century Cures Act established rules to prevent information blocking by &ldquo;(b)(1) A health IT developer of certified health IT, health information network or health information exchange, such developer, network or exchange knows, or should know, that such practice is likely to interfere with access, exchange, or use of electronic health information; or (b)(2) A health care provider, such provider knows that such practice is unreasonable and is likely to interfere with access, exchange, or use of electronic health information&rdquo; (45 CFR &sect; 171.103)<sup><a href="#ref-1">1</a></sup>. The broad definitions implicate multiple stakeholders: Health Systems, Healthcare IT Developers, Health Information Networks and Exchanges, LLM model providers, and patients. As of March 2026, more than 1,500 information blocking complaints had been filed with HHS<sup><a href="#ref-2">2</a></sup>. Most recently, HTI-5 (final rule, October 2026)<sup><a href="#ref-3">3</a></sup> removed the Super Intelligence (SI; the federal term for what was previously called artificial intelligence, the term HTI-1 and HTI-5 use) &ldquo;model card&rdquo; transparency and risk-management requirements that HTI-1 placed on predictive decision support tools in certified health IT, one of the few federal SI transparency rules. Those requirements cover SI built into EHRs, not LLM agents retrieving records, and the final rule did not finalize its proposed information blocking changes, so agent access remains unaddressed<sup><a href="#ref-4">4</a></sup>. Healthcare providers are also asking for caution in evaluation and issuance of guidance before LLMs are included in information blocking definitions<sup><a href="#ref-5">5</a></sup>.</p>
+
+<h2>Possible Options</h2>
+<p>The core of the issue can be separated into two questions:</p>
+<ol>
+  <li>Is it possible for agents to prove that a patient consented and is acting with consent in information retrieval; and</li>
+  <li>Does it matter that software and not a person, is making the information request?</li>
+</ol>
+<p>Denying LLMs from information blocking on automation alone is weak as patients already pull records through standardized APIs to other apps which can be on a routine basis and done automatically. The risk stems from high volume requests from LLMs, agents that are maliciously spoofed to retrieve information, LLMs requesting or forcing their way to request outside their specified scope, and records passing beyond the developers, breaching HIPAA (i.e. to model developers).</p>
+<p>LLMs can then be likened to a layer acting on behalf of a patient to request information. The example&rsquo;s main gap is the element of accountability; LLMs do not currently require licensure and do not answer to anyone. The lack of clarity on where the responsibility lies (patient/vendor/health system) creates confusion.</p>
+<p>There is also the possibility of overwhelming systems with requests which needs to be addressed as there are insufficient humans to validate and review these requests. ONC reports around 1.88 billion treatment document retrievals through TEFCA versus 17.6 million for individual access (September 2026, TEFCA traffic only, with individual access undercounted)<sup><a href="#ref-6">6</a></sup>. Most of these records are movements between systems which can be more automated and standardized; however, patient requests are where LLM agents are best suited and would increase the volume of that pathway.</p>
+<p>Four possible options are proposed below, with how it would be done, the main benefit of that option, and its main risk:</p>
+
+<table>
+  <caption><strong>Table 1.</strong> Options for guardrails for LLM agents in patient direct information retrieval.</caption>
+  <thead><tr><th>Option</th><th>What it does</th><th>Main benefit</th><th>Main cost or risk</th></tr></thead>
+  <tbody>
+    <tr><td>A. Guidance only</td><td>FAQs on how existing exceptions apply to agents</td><td>Fast</td><td>Non-binding, uneven</td></tr>
+    <tr><td>B. Status quo</td><td>Case-by-case enforcement</td><td>Flexible</td><td>Unpredictable for patients and developers</td></tr>
+    <tr><td>C. Flat standard</td><td>One high bar for all agents</td><td>Clear</td><td>Favors large vendors</td></tr>
+    <tr><td>D. Tiered safe harbor (recommended)</td><td>A new exception with protection that scales by tier</td><td>Open entry, risk matched to scope</td><td>Needs testing capacity and review</td></tr>
+  </tbody>
+</table>
+
+<h2>Recommendations</h2>
+<p>A tiered safe-harbor approach (Option D) is recommended as it provides protection at varying scales based on requirements met, while allowing for vendors to enter the space at all levels. This would allow for the default stance of LLMs to be able to request information on behalf of patients, and refusal under specific and verifiable risk. Proposed tiers suggested below:</p>
+
+<table>
+  <caption><strong>Table 2.</strong> Suggested Tiering for Vendors of LLM agent information retrieval.</caption>
+  <thead><tr><th>Tier</th><th>Scope</th><th>Safeguards</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Read-only, narrow data, patient-initiated</td><td>Verifiable consent, audit log, named accountable party</td></tr>
+    <tr><td>2</td><td>Broader read access, ongoing retrieval</td><td>Tier 1 plus rate limits, scope enforcement, independent testing</td></tr>
+    <tr><td>3</td><td>Write-back or action for the patient</td><td>Tier 2 plus ONC-recognized validation, incident reporting, periodic revalidation</td></tr>
+  </tbody>
+</table>
+
+<p>After evidence of fraud by EHR vendors in Meaningful Use (evidenced by the eClinicalWorks settlement, among others)<sup><a href="#ref-7">7</a>&ndash;<a href="#ref-8">8</a></sup> it is highly recommended that ONC or ONC-approved bodies test for compliance with federal regulations, and validators should disclose any stake they have in certifying bad actors. Additionally, standards should remain open and based on already defined standards (SMART-on-FHIR). Gaps will need to be identified and planned for, such as rate limits and agent identification through SMART-on-FHIR<sup><a href="#ref-9">9</a></sup>.</p>
+<p>As most patients will be unable to create and maintain their own LLM agent, most of the accountability will be on the vendor-side. The health system should be tasked with verification and is protected if it accepts verified agents. Vendor validators hold a portion of the accountability as well, verifying the operations of the LLM agents. Patients should accept that agents can act out of turn while being monitored, but vendor terms should not waive failures of the standards themselves (like acting beyond granted scope). Contributions to an indemnity pool by tier help share risk across different size developers.</p>
+<p>Measured outcomes should be weighed with stakeholders and have additional input from groups like the American Medical Informatics Association (AMIA) and the Coalition for Health AI (CHAI). Tiers should be reviewed on fixed cycles; review should occur frequently enough to keep up with the rate of change in the technology (proposed 6-12 months currently).</p>
+<p>This approach knowingly slows the launch of some agents while introducing up front testing and compliance cost, but is proposed due to the sensitivity of the topic being addressed (protected health information) and the broad range of stakeholders involved. The rate at which agents act would also leave a large hole to address after regulations are in place.</p>
+
+<h2>Counterarguments</h2>
+<p>The largest counterarguments to this approach are as follows:</p>
+<ol>
+  <li>Too much regulation, too quickly &ndash; fixing rules can freeze fast-changing technology.</li>
+</ol>
+<p>Response: Tiers and testing are adjustable and can be reviewed as needed for the pace of technology. This also allows protections earlier on for a currently unregulated industry where patients&rsquo; most important data could be compromised.</p>
+<ol start="2">
+  <li>Cost to providers could be high.</li>
+</ol>
+<p>Response: It is well-understood that hospitals and health systems tend to operate on thin margins (The 2026 median hospital operating margin of 1.3%)<sup><a href="#ref-10">10</a></sup>. The tooling cost should be distributed across stakeholders, and safe harbor keeps verification from being rebuilt across hospitals.</p>
+<ol start="3">
+  <li>Vendor concentration &ndash; larger firms could dominate the higher tiers due to resource and speed.</li>
+</ol>
+<p>Response: Open standards should be used so anyone can participate and not create technological moats. Contracting should also occur at every level to fit health system needs and create open competition and ability for growth in lower tiers. Tiers also need to give reason to stay at lower tiers and not encourage undue growth.</p>
+<ol start="4">
+  <li>Patient privacy &ndash; many patients are uncertain about LLM agents working on their behalf.</li>
+</ol>
+<p>Response: patients have to consent to LLM agent use before they act on their behalf. Tiering requires validation of LLM agent operations at each step, and information holders can refuse agent operations with verifiable risk.</p>
+
+<h2>Implementation and open questions</h2>
+<p>The first three months should consist of the Assistant Secretary for Technology Policy (ASTP/ONC) issuing a request for information on LLM agent access, using principles from the planned HTI-6 rulemaking. A comment period should be set for outcome measures. The measures should include, but not be limited to:</p>
+<ul>
+  <li>Time to fulfill an LLM agent request;</li>
+  <li>LLM agent scope violations;</li>
+  <li>Patient complaints;</li>
+  <li>LLM agent audit findings; and</li>
+  <li>LLM agent refusal with stated reasoning.</li>
+</ul>
+<p>Open questions that require further input include:</p>
+<ul>
+  <li>Administrator of the shared tier indemnity pool;</li>
+  <li>Contractor of the technology (patients, health institutions, etc.);</li>
+  <li>Extent of plain-language terms shifting risk to patients.</li>
+</ul>
+
+<h2>Sources</h2>
+<ol class="sources">
+  <li id="ref-1"><a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-D/part-171/subpart-A/section-171.103">45 CFR &sect; 171.103, Definition of information blocking (eCFR)</a></li>
+  <li id="ref-2"><a href="https://www.hipaajournal.com/hhs-active-enforcement-information-blocking-rules/">HIPAA Journal, HHS information blocking enforcement</a></li>
+  <li id="ref-3"><a href="https://www.federalregister.gov/documents/2026/10/28/2026-21943/health-data-technology-and-interoperability-onc-deregulatory-actions-to-unleash-prosperity">Federal Register, Health Data, Technology, and Interoperability: ONC Deregulatory Actions to Unleash Prosperity (HTI-5 final rule), Oct. 28, 2026</a></li>
+  <li id="ref-4"><a href="https://www.healthcareitnews.com/news/onc-finalizes-hti-5-health-it-deregulation-rule">Health Care IT News, ONC finalizes HTI-5 health IT deregulation rule</a></li>
+  <li id="ref-5"><a href="https://www.aha.org/lettercomment/2026-02-27-aha-comments-astponc-health-care-technology-interoperability-proposed-rule">American Hospital Association, comments on the ASTP/ONC health care technology interoperability proposed rule, Feb. 27, 2026</a></li>
+  <li id="ref-6"><a href="https://healthit.gov/policy/tefca/tefca-by-the-numbers/">ASTP/ONC, TEFCA by the Numbers</a></li>
+  <li id="ref-7"><a href="https://www.justice.gov/archives/opa/pr/electronic-health-records-vendor-pay-155-million-settle-false-claims-act-allegations">U.S. Department of Justice, Electronic Health Records Vendor to Pay $155 Million to Settle False Claims Act Allegations, May 31, 2017</a></li>
+  <li id="ref-8"><a href="https://www.justice.gov/opa/pr/electronic-health-records-vendor-pay-5725-million-settle-false-claims-act-allegations">U.S. Department of Justice, Electronic Health Records Vendor to Pay $57.25 Million to Settle False Claims Act Allegations, Feb. 6, 2019</a></li>
+  <li id="ref-9"><a href="https://hl7.org/fhir/smart-app-launch/backend-services.html">HL7, SMART App Launch: Backend Services</a></li>
+  <li id="ref-10"><a href="https://www.kaufmanhall.com/news/hospitals-face-2026-new-normal-rising-expenses-and-shifts-revenue-mix">Kaufman Hall, Hospitals Face 2026 New Normal: Rising Expenses and Shifts in Revenue Mix</a></li>
+</ol>
+
+<p class="disclosure"><em>Initial research and synthesis conducted with LLMs. Review of the research, writing, and ideation conducted by myself. Grammar and formatting review completed by LLM.</em></p>
+
+</main>
+</body>
+</html>
